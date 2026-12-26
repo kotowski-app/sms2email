@@ -47,6 +47,7 @@
         tools:ignore="UnusedAttribute"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+         android:enableOnBackInvokedCallback="false"
          android:theme="@style/Theme.Sms2Email">
 
         <service
