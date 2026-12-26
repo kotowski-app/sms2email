@@ -8,11 +8,13 @@ import app.kotowski.sms2email.util.LanguageHelper
 import app.kotowski.sms2email.util.Logger
 import app.kotowski.sms2email.util.sanitizeHeaderValue
 import app.kotowski.sms2email.util.sanitizeSubject
+import com.sun.mail.smtp.SMTPTransport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import javax.inject.Inject
 import javax.inject.Singleton
+import javax.mail.AuthenticationFailedException
 import javax.mail.Authenticator
 import javax.mail.Message
 import javax.mail.PasswordAuthentication
@@ -83,7 +85,20 @@ class EmailService
                                 }
                             }
 
-                        Transport.send(mimeMessage)
+                        // An explicit transport (Transport.send closes its own) so an auth
+                        // failure can be wrapped with lastReturnCode, which decides
+                        // transient vs permanent.
+                        val transport = session.getTransport("smtp") as SMTPTransport
+                        try {
+                            transport.connect(config.host, config.port, config.username, config.password)
+                            // sendMessage does not saveChanges itself.
+                            mimeMessage.saveChanges()
+                            transport.sendMessage(mimeMessage, mimeMessage.allRecipients)
+                        } catch (e: AuthenticationFailedException) {
+                            throw if (e is SmtpAuthException) e else SmtpAuthException(transport.lastReturnCode, e)
+                        } finally {
+                            transport.close()
+                        }
                     }
                     // Field-free on purpose: the destination is constant per config and the
                     // subject/body are PII; the line only marks that a send committed.
@@ -202,6 +217,8 @@ class EmailService
         }
 
         private fun connectBatch(): Result<BatchSetup> {
+            // Hoisted so the auth-failure catch can read lastReturnCode off it.
+            var newTransport: SMTPTransport? = null
             try {
                 val config = smtpConfig()
                 val settings = prefs.load()
@@ -210,11 +227,17 @@ class EmailService
                 val toName = settings.destName.ifBlank { null }
                 val fromAddress = internetAddress(settings.senderEmail, fromName)
                 val toAddress = internetAddress(settings.destEmail, toName)
-                val newTransport = session.getTransport("smtp")
-                newTransport.connect(config.host, config.port, config.username, config.password)
-                return Result.success(BatchSetup(session, newTransport, fromAddress, toAddress))
+                val transport = session.getTransport("smtp") as SMTPTransport
+                newTransport = transport
+                transport.connect(config.host, config.port, config.username, config.password)
+                return Result.success(BatchSetup(session, transport, fromAddress, toAddress))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
+            } catch (e: AuthenticationFailedException) {
+                val wrapped =
+                    if (e is SmtpAuthException) e else SmtpAuthException(newTransport?.lastReturnCode ?: 0, e)
+                Logger.e("EmailService", "sendEmailBatch setup failed, failing all items: ${SmtpErrorMapper.diagnostic(wrapped)}")
+                return Result.failure(wrapped)
             } catch (e: Exception) {
                 Logger.e("EmailService", "sendEmailBatch setup failed, failing all items: ${SmtpErrorMapper.diagnostic(e)}")
                 return Result.failure(e)

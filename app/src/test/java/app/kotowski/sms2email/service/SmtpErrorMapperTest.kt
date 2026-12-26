@@ -195,6 +195,30 @@ class SmtpErrorMapperTest {
     }
 
     @Test
+    fun `isPermanent returns false for SmtpAuthException with a 4xx code`() {
+        val e = SmtpAuthException(454, AuthenticationFailedException("454 4.7.0 Temporary authentication failure"))
+        assertFalse(SmtpErrorMapper.isPermanent(e))
+    }
+
+    @Test
+    fun `isPermanent returns true for SmtpAuthException with a 5xx code`() {
+        val e = SmtpAuthException(535, AuthenticationFailedException("535 5.7.3 Authentication unsuccessful"))
+        assertTrue(SmtpErrorMapper.isPermanent(e))
+    }
+
+    @Test
+    fun `isPermanent returns true for SmtpAuthException with code 0`() {
+        val e = SmtpAuthException(0, AuthenticationFailedException("No authentication mechanisms supported"))
+        assertTrue(SmtpErrorMapper.isPermanent(e))
+    }
+
+    @Test
+    fun `toUserMessage maps SmtpAuthException to the auth failed message`() {
+        val e = SmtpAuthException(454, AuthenticationFailedException("454 4.7.0 Temporary authentication failure"))
+        assertEquals(authFailed, SmtpErrorMapper.toUserMessage(e, context))
+    }
+
+    @Test
     fun `isPermanent returns true for SendFailedException with invalid addresses`() {
         val e =
             SendFailedException(

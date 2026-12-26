@@ -138,8 +138,11 @@ object SmtpErrorMapper {
     /**
      * Determines whether a failed send is permanent (retrying cannot help) or transient.
      *
-     *  - AuthenticationFailedException: bad SMTP credentials, permanent until the user
-     *    fixes them; the exception carries no SMTP return code.
+     *  - SmtpAuthException (auth failure carrying the server's return code): 4xx
+     *    transient per RFC 3463 (e.g. 454 temporary failure), 5xx permanent, code 0
+     *    (no verdict) permanent.
+     *  - AuthenticationFailedException (bare, no code): permanent until the user fixes
+     *    the credentials.
      *  - SMTPSendFailedException / SMTPAddressFailedException (MAIL FROM / DATA / `.`
      *    rejections, top-level): the 3-digit return code (4xx transient, 5xx permanent);
      *    no code (0 or -1, e.g. server EOF) means no server verdict was received, so retry.
@@ -153,6 +156,7 @@ object SmtpErrorMapper {
      */
     fun isPermanent(e: Throwable): Boolean =
         when (e) {
+            is SmtpAuthException -> e.returnCode !in 400..499
             is AuthenticationFailedException -> true
             is SMTPSendFailedException -> e.returnCode in 500..599
             is SMTPAddressFailedException -> e.returnCode in 500..599

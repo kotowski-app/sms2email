@@ -639,6 +639,56 @@ class EmailServiceTest {
             assertTrue(result.permanent)
         }
 
+    @Test
+    fun `sendEmail marks a 4xx auth rejection as a transient failure`() =
+        runTest {
+            stubPrefs(25)
+            FakeSmtpTransport.rejectAuth = true
+            FakeSmtpTransport.rejectAuthWithCode = 454
+            whenever(context.getString(R.string.smtp_auth_failed)).thenReturn("auth failed")
+
+            val result =
+                runBlocking {
+                    emailService.sendEmail(
+                        to = "dest@example.com",
+                        toName = null,
+                        from = "sender@example.com",
+                        fromName = null,
+                        subject = "subject",
+                        body = "body",
+                    )
+                }
+
+            assertTrue(result is EmailResult.Failure)
+            assertEquals("auth failed", result.message)
+            assertFalse(result.permanent)
+        }
+
+    @Test
+    fun `sendEmail marks a 5xx auth rejection as a permanent failure`() =
+        runTest {
+            stubPrefs(25)
+            FakeSmtpTransport.rejectAuth = true
+            FakeSmtpTransport.rejectAuthWithCode = 535
+            whenever(context.getString(R.string.smtp_auth_failed)).thenReturn("auth failed")
+
+            val result =
+                runBlocking {
+                    emailService.sendEmail(
+                        to = "dest@example.com",
+                        toName = null,
+                        from = "sender@example.com",
+                        fromName = null,
+                        subject = "subject",
+                        body = "body",
+                    )
+                }
+
+            assertTrue(result is EmailResult.Failure)
+            assertEquals("auth failed", result.message)
+            assertTrue(result.permanent)
+        }
+
     // Pinned: a connect failure's message carries the SMTP host; the log line must keep
     // only the diagnostic (class name + code), never the host.
     @Test
@@ -992,6 +1042,28 @@ class EmailServiceTest {
                 listOf(1L to results[1L], 2L to results[2L]),
                 callbackResults,
             )
+        }
+
+    @Test
+    fun `sendEmailBatch fails all items transiently on a 4xx auth rejection at setup`() =
+        runTest {
+            stubPrefs(25)
+            FakeSmtpTransport.rejectAuth = true
+            FakeSmtpTransport.rejectAuthWithCode = 454
+            whenever(context.getString(R.string.smtp_auth_failed)).thenReturn("auth failed")
+            val items = listOf(BatchEmailItem(1L, "subject 1", "body 1"))
+
+            val results =
+                runBlocking {
+                    emailService.sendEmailBatch(
+                        items,
+                        onItemResult = { _, _ -> },
+                    )
+                }
+
+            assertTrue(results[1L] is EmailResult.Failure)
+            assertEquals("auth failed", (results[1L] as EmailResult.Failure).message)
+            assertFalse((results[1L] as EmailResult.Failure).permanent)
         }
 
     @Test

@@ -3,6 +3,7 @@ package app.kotowski.sms2email.service
 import app.kotowski.sms2email.AppConfig
 import app.kotowski.sms2email.data.prefs.SmtpProtocol
 import java.util.Properties
+import javax.mail.AuthenticationFailedException
 
 data class SmtpConfig(
     val host: String,
@@ -18,6 +19,13 @@ data class SmtpConfig(
 class InvalidSmtpPortException(
     val port: Int,
 ) : IllegalArgumentException("invalid SMTP port: $port")
+
+// An auth failure carrying the server's return code, which AuthenticationFailedException
+// does not expose. 4xx is transient per RFC 3463, 5xx and 0 (no verdict) permanent.
+class SmtpAuthException(
+    val returnCode: Int,
+    cause: Exception,
+) : AuthenticationFailedException(cause.message, cause)
 
 fun buildSmtpProperties(config: SmtpConfig): Properties =
     Properties().apply {

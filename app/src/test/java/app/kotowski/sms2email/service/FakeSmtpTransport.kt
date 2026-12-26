@@ -31,6 +31,9 @@ class FakeSmtpTransport(
 
         @Volatile var rejectAuth = false
 
+        // When set, rejectAuth throws SmtpAuthException with this code instead of the bare one.
+        @Volatile var rejectAuthWithCode: Int? = null
+
         @Volatile var rejectDataForMessages: Set<Int> = emptySet()
 
         @Volatile var dieAfterMessages = Int.MAX_VALUE
@@ -54,6 +57,7 @@ class FakeSmtpTransport(
         fun reset() {
             failConnect = false
             rejectAuth = false
+            rejectAuthWithCode = null
             rejectDataForMessages = emptySet()
             dieAfterMessages = Int.MAX_VALUE
             stallConnect = false
@@ -90,7 +94,12 @@ class FakeSmtpTransport(
             )
         }
         if (rejectAuth) {
-            throw AuthenticationFailedException("Authentication failed")
+            val code = rejectAuthWithCode
+            throw if (code != null) {
+                SmtpAuthException(code, AuthenticationFailedException("Authentication failed"))
+            } else {
+                AuthenticationFailedException("Authentication failed")
+            }
         }
         connectedPorts.add(p)
         return true
