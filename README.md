@@ -16,7 +16,7 @@ SMS to Email forwards incoming SMS messages to your own email address via a cust
 
 ## How it works
 
-Every incoming message is stored on the device and sent as an email through the SMTP server you configure. Senders can be matched to contact names. If a send fails — no network, server down, wrong credentials — the message stays in a queue and is retried with a backoff, and a periodic recovery sweep picks up anything stuck.
+Every incoming message is stored on the device and sent as an email through the SMTP server you configure. Senders can be matched to contact names. If a send fails — no network, server down, temporary server errors — the message stays in a queue and is retried with a backoff, and a periodic recovery sweep picks up anything stuck. Failures that need a fix, such as wrong credentials, mark the message Failed with the reason; correct the settings and resend manually.
 
 ## Features
 
