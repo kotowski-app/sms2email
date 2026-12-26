@@ -54,12 +54,12 @@ class AppConfigTest {
     }
 
     @Test
-    fun `SMTP connect read and write timeouts are 5 15 and 25 seconds`() {
-        assertEquals(5_000L, AppConfig.SMTP_CONNECT_TIMEOUT_MS)
-        assertEquals(15_000L, AppConfig.SMTP_READ_TIMEOUT_MS)
-        assertEquals(25_000L, AppConfig.SMTP_WRITE_TIMEOUT_MS)
+    fun `SMTP connect read and write timeouts are 10 seconds 2 minutes and 30 seconds`() {
+        assertEquals(10_000L, AppConfig.SMTP_CONNECT_TIMEOUT_MS)
+        assertEquals(120_000L, AppConfig.SMTP_READ_TIMEOUT_MS)
+        assertEquals(30_000L, AppConfig.SMTP_WRITE_TIMEOUT_MS)
         assertTrue(AppConfig.SMTP_CONNECT_TIMEOUT_MS < AppConfig.SMTP_READ_TIMEOUT_MS)
-        assertTrue(AppConfig.SMTP_READ_TIMEOUT_MS < AppConfig.SMTP_WRITE_TIMEOUT_MS)
+        assertTrue(AppConfig.SMTP_READ_TIMEOUT_MS < AppConfig.SMTP_SEND_TIMEOUT_MS)
     }
 
     @Test

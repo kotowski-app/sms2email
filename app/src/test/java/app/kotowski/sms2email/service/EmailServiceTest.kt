@@ -178,18 +178,18 @@ class EmailServiceTest {
     }
 
     @Test
-    fun `SMTP_CONNECT_TIMEOUT_MS is 5 seconds`() {
-        assertEquals(5000, AppConfig.SMTP_CONNECT_TIMEOUT_MS)
+    fun `SMTP_CONNECT_TIMEOUT_MS is 10 seconds`() {
+        assertEquals(10000, AppConfig.SMTP_CONNECT_TIMEOUT_MS)
     }
 
     @Test
-    fun `SMTP_READ_TIMEOUT_MS is 15 seconds`() {
-        assertEquals(15000, AppConfig.SMTP_READ_TIMEOUT_MS)
+    fun `SMTP_READ_TIMEOUT_MS is 2 minutes`() {
+        assertEquals(120000, AppConfig.SMTP_READ_TIMEOUT_MS)
     }
 
     @Test
-    fun `SMTP_WRITE_TIMEOUT_MS is 25 seconds`() {
-        assertEquals(25000, AppConfig.SMTP_WRITE_TIMEOUT_MS)
+    fun `SMTP_WRITE_TIMEOUT_MS is 30 seconds`() {
+        assertEquals(30000, AppConfig.SMTP_WRITE_TIMEOUT_MS)
     }
 
     @Test
@@ -200,9 +200,9 @@ class EmailServiceTest {
     }
 
     @Test
-    fun `SMTP connect timeout is less than read and write`() {
+    fun `SMTP connect timeout is less than read and read is less than the send timeout`() {
         assertTrue(AppConfig.SMTP_CONNECT_TIMEOUT_MS < AppConfig.SMTP_READ_TIMEOUT_MS)
-        assertTrue(AppConfig.SMTP_READ_TIMEOUT_MS < AppConfig.SMTP_WRITE_TIMEOUT_MS)
+        assertTrue(AppConfig.SMTP_READ_TIMEOUT_MS < AppConfig.SMTP_SEND_TIMEOUT_MS)
     }
 
     @Test

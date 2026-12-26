@@ -74,11 +74,13 @@ object AppConfig {
 
     // The SMTP network timeouts. The whole-send bound must stay below the SENDING stale
     // sweep threshold, or a slow send can be flipped RETRYING mid-flight and re-sent.
+    // The read bound stays under the send bound for the same reason: a slow server
+    // confirming after DATA must not be abandoned and re-sent (RFC 5321 allows 10 minutes).
     const val SMTP_SEND_TIMEOUT_MS: Long = 180_000 // 3 minutes
     const val SMTP_TEST_CONNECTION_TIMEOUT_MS: Long = 30_000 // 30 seconds
-    const val SMTP_CONNECT_TIMEOUT_MS: Long = 5_000 // 5 seconds
-    const val SMTP_READ_TIMEOUT_MS: Long = 15_000 // 15 seconds
-    const val SMTP_WRITE_TIMEOUT_MS: Long = 25_000 // 25 seconds
+    const val SMTP_CONNECT_TIMEOUT_MS: Long = 10_000 // 10 seconds
+    const val SMTP_READ_TIMEOUT_MS: Long = 120_000 // 2 minutes
+    const val SMTP_WRITE_TIMEOUT_MS: Long = 30_000 // 30 seconds
 
     // The retry sweep: how old an in-flight row must be before the sweep considers it
     // stuck. The sweep's own period is the user setting (SweepIntervalPreset), not a
