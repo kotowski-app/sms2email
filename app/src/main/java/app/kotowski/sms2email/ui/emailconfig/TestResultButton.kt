@@ -59,7 +59,13 @@ fun TestResultButton(
                         .size(indicatorSize)
                         .semantics { contentDescription = workingLabel },
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimary,
+                // A running test disables the button; its gray container swallows an onPrimary spinner.
+                color =
+                    if (enabled) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
             )
         } else if (result != null) {
             Row(
