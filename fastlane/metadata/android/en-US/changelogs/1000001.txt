@@ -1,0 +1,7 @@
+Bug fixes:
+- Temporary SMTP authentication failures are retried instead of dropping the message
+- Raised the SMTP read timeout so a slow server no longer causes duplicate emails
+
+Improvements:
+- The connection-test spinner is now clearly visible in light mode
+- The back gesture no longer plays the system snapshot animation

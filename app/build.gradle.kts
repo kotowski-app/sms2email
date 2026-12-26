@@ -39,8 +39,8 @@ android {
         //   - 0.7.22  -> (0 * 1,000,000) + (7 * 1,000) + 22 = 7022
         //   - 0.9     -> (0 * 1,000,000) + (9 * 1,000)      = 9000
         //   - 2.0.13  -> (2 * 1,000,000) + (0 * 1,000) + 13 = 2000013
-        versionCode = 1000000
-        versionName = "1.0.0"
+        versionCode = 1000001
+        versionName = "1.0.1"
         flavorDimensions += "store"
         productFlavors {
             create("vanilla") {
