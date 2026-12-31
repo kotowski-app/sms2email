@@ -122,6 +122,50 @@ android {
     }
 }
 
+// Robolectric downloads its android-all jars at test runtime; resolve them
+// through Gradle and run tests offline instead. One configuration per
+// artifact, as a single configuration resolves only one version.
+val robolectricAndroidAllVersions =
+    listOf(
+        "9-robolectric-4913185-2-i7",
+        "10-robolectric-5803371-i7",
+        "11-robolectric-6757853-i7",
+        "12-robolectric-7732740-i7",
+        "12.1-robolectric-8229987-i7",
+        "13-robolectric-9030017-i7",
+        "14-robolectric-10818077-i7",
+    )
+
+val robolectricAndroidAllConfigurations =
+    robolectricAndroidAllVersions.map { version ->
+        configurations.create("robolectricAndroidAll-$version").apply {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+        }
+    }
+
+robolectricAndroidAllConfigurations.forEachIndexed { index, configuration ->
+    dependencies.add(
+        configuration.name,
+        "org.robolectric:android-all-instrumented:${robolectricAndroidAllVersions[index]}",
+    )
+}
+
+val robolectricDepsDir = layout.buildDirectory.dir("robolectric-android-all")
+
+val fetchRobolectricAndroidAll =
+    tasks.register<Sync>("fetchRobolectricAndroidAll") {
+        into(robolectricDepsDir)
+        from(robolectricAndroidAllConfigurations)
+    }
+
+tasks.withType<Test>().configureEach {
+    dependsOn(fetchRobolectricAndroidAll)
+    inputs.dir(robolectricDepsDir)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricDepsDir.get().asFile.absolutePath)
+}
+
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
