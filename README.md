@@ -11,8 +11,9 @@ SMS to Email forwards incoming SMS messages to your own email address via a cust
 
 ## Install
 
-- [GitHub releases](https://github.com/kotowski-app/sms2email/releases) — download the latest `sms2email-v<version>.apk` asset and install it (allow "install unknown apps" for your browser or file manager when Android asks)
-- F-Droid — coming soon
+[![Get it on F-Droid](https://fdroid.gitlab.io/artwork/badge/get-it-on.png)](https://f-droid.org/en/packages/app.kotowski.sms2email.vanilla/)
+
+[GitHub releases](https://github.com/kotowski-app/sms2email/releases) — download the latest `sms2email-v<version>.apk` asset and install it (allow "install unknown apps" for your browser or file manager when Android asks)
 
 ## How it works
 
