@@ -2,6 +2,8 @@ package app.kotowski.sms2email.ui.smslist
 
 import android.content.Context
 import android.net.ConnectivityManager
+import androidx.lifecycle.viewModelScope
+import app.kotowski.sms2email.AppConfig
 import app.kotowski.sms2email.data.database.SmsListScope
 import app.kotowski.sms2email.data.database.SmsRepository
 import app.kotowski.sms2email.data.database.SmsStatus
@@ -22,6 +24,7 @@ import app.kotowski.sms2email.work.SmsActions
 import app.kotowski.sms2email.work.SmsRetryScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
@@ -126,6 +129,17 @@ class SmsListViewModelTest {
 
     @After
     fun tearDown() {
+        if (::vm.isInitialized) {
+            val deadline = System.currentTimeMillis() + 2_000
+            while (vm.listState.value.paged.isLoading && System.currentTimeMillis() < deadline) {
+                testDispatcher.scheduler.advanceTimeBy(AppConfig.SMS_SEARCH_DEBOUNCE_MS)
+                testDispatcher.scheduler.runCurrent()
+                Thread.sleep(5)
+            }
+            vm.viewModelScope.coroutineContext[Job]?.cancel()
+            testDispatcher.scheduler.advanceTimeBy(AppConfig.SMS_SEARCH_DEBOUNCE_MS)
+            testDispatcher.scheduler.runCurrent()
+        }
         Dispatchers.setMain(StandardTestDispatcher())
     }
 
